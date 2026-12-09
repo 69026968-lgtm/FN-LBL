@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Library.Lend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* φ = 1.618 : ตัวอักษร 16 → 26 → 42, ระยะห่างแบบ Fibonacci 8-13-21-34-55 */
+/* ไม่มีสี: พื้นขาว ตัวอักษรและเส้นขอบดำเท่านั้น ไม่มีพื้นหลังทึบ */
+:root{--s1:8px;--s2:13px;--s3:21px;--s4:34px;--s5:55px;--t0:16px;--t1:26px;--t2:42px;--phi:1.618;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;background:transparent}
+html,body{background:#fff}
+body{font-family:'Noto Sans Thai',system-ui,sans-serif;font-size:var(--t0);color:#000;min-height:100vh}
+/* 9 ช่อง: nav แบ่ง 3 ส่วน ซ้าย=โลโก้ กลาง=เมนู ขวา=บัญชี */
+nav{background:#fff;color:#000;border-bottom:2px solid #000;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--s4);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav .logo{font-size:22px;font-weight:700;padding:var(--s2) 0}
+nav .links{display:flex;flex-wrap:wrap;justify-content:center}
+nav a{color:#000;text-decoration:none;padding:var(--s3) var(--s2);font-size:15px;border-bottom:3px solid transparent}
+nav a:hover{text-decoration:underline}nav a.on{border-bottom-color:#000;font-weight:700}
+nav .out{justify-self:end;border:2px solid #000;color:#000;border-radius:var(--s2);padding:var(--s1) var(--s2);font:inherit;font-size:14px;cursor:pointer}
+nav .out:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #000;outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:var(--s4) var(--s3) var(--s5)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
+h1{font-size:var(--t1);line-height:1.3}h2{font-size:20px;margin-bottom:var(--s2)}
+.av{width:52px;height:52px;border-radius:50%;border:2px solid #000;color:#000;display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
+.search{display:flex;gap:var(--s1);margin-bottom:var(--s3)}
+.search input{flex:1;min-width:0}
+input,select,textarea{width:100%;padding:var(--s2) var(--s3);font:inherit;border:2px solid #000;border-radius:var(--s2);background:#fff;color:#000}
+input::placeholder,textarea::placeholder{color:#000;font-style:italic;opacity:1}
+.btn,.ghost{padding:var(--s2) var(--s3);border:2px solid #000;border-radius:var(--s2);background:#fff;color:#000;font:inherit;font-weight:700;cursor:pointer}
+.btn:hover,.ghost:hover{text-decoration:underline}
+.btn:disabled{border-style:dashed;cursor:not-allowed;text-decoration:none}
+/* 9 ช่อง: สถิติ 3 ช่อง และ หนังสือ 3×3 */
+.stats,.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3)}.stats{margin-bottom:var(--s4)}
+.stat,.book,.item,.panel,.card{background:#fff;border:2px solid #000;border-radius:var(--s3)}
+.stat{padding:var(--s3);border-left-width:8px}
+.stat small{display:block;margin-bottom:4px}.stat b{font-size:22px}
+.book{padding:var(--s2);display:flex;flex-direction:column;gap:var(--s1)}
+.cover{aspect-ratio:var(--phi);border:2px solid #000;border-radius:var(--s2);font-weight:700;font-size:18px;padding:var(--s2);display:flex;align-items:flex-end}
+.cover,.mini{background:#fff!important;color:#000!important}
+.book p{font-weight:600;line-height:1.4}.book .btn,.book .ghost{margin-top:auto;width:100%}
+.empty{grid-column:1/-1;text-align:center;padding:var(--s4) 0}
+.chips{display:flex;gap:var(--s1);flex-wrap:wrap;margin-bottom:var(--s3)}
+.chip{padding:var(--s1) var(--s2);border:2px solid #000;border-radius:999px;background:#fff;color:#000;font:inherit;cursor:pointer}
+.chip:hover{text-decoration:underline}.chip.on{font-weight:700;border-width:4px}
+.list{display:flex;flex-direction:column;gap:var(--s2)}
+.item{padding:var(--s2) var(--s3);display:flex;align-items:center;gap:var(--s3)}
+.mini{width:55px;aspect-ratio:1/var(--phi);border:2px solid #000;border-radius:var(--s1);flex:none}
+.info{flex:1;min-width:0}.info p{font-weight:600}.info small{display:block}
+.item .btn,.item .ghost{padding:var(--s1) var(--s2);flex:none}
+.late,.done{color:#000!important;font-weight:700}.late{text-decoration:underline}
+.tag{display:inline-block;margin-top:4px;padding:2px var(--s2);border:1px solid #000;border-radius:999px;color:#000;font-size:13px;font-weight:600}
+.notice{border:2px solid #000;color:#000;border-radius:var(--s2);padding:var(--s2) var(--s3);margin-bottom:var(--s3);font-size:15px;font-weight:600}
+/* login/register: ซ้าย:ขวา = 1 : 1.618 */
+.auth{display:grid;grid-template-columns:1fr 1.618fr;min-height:100vh}
+.side{border-right:2px solid #000;color:#000;padding:var(--s4);display:flex;flex-direction:column;justify-content:space-between}
+.side .logo{font-size:24px;font-weight:700}
+.side h2{font-size:var(--t1);line-height:1.4;margin-bottom:var(--s1)}
+.bks{display:flex;gap:var(--s1);align-items:flex-end;margin-top:var(--s4)}.bks i{display:block;width:44px;border:2px solid #000;border-radius:8px;background:#fff}
+.bks i:nth-child(1){height:89px}.bks i:nth-child(2){height:55px}.bks i:nth-child(3){height:144px}.bks i:nth-child(4){height:89px}
+.pane{display:flex;align-items:center;justify-content:center;padding:var(--s4)}
+.card{padding:var(--s4);width:100%;max-width:480px}
+.card h1{margin-bottom:4px}.sub{margin-bottom:var(--s3)}
+label{display:block;font-weight:500;margin:var(--s2) 0 6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.pw{position:relative}.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;color:#000;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px 8px}
+.card .btn,.panel .btn{width:100%;margin-top:var(--s3)}
+.msg{margin-top:var(--s2);font-size:14px;min-height:20px;color:#000;font-weight:600}
+.alt{margin-top:var(--s3);text-align:center}.alt a,.back{color:#000;font-weight:600;text-decoration:underline}
+.back{display:inline-block;margin-bottom:var(--s2)}
+/* contact: ฟอร์ม:ข้อมูล = 1.618 : 1 */
+.contact{display:grid;grid-template-columns:1.618fr 1fr;gap:var(--s3);align-items:start;margin-bottom:var(--s4)}
+.panel{padding:var(--s3)}.panel h2{margin-bottom:4px}
+textarea{resize:vertical;min-height:120px}.count{display:block;text-align:right;font-size:13px;margin-top:4px}
+.il{list-style:none;padding:0;margin-top:var(--s2);display:flex;flex-direction:column;gap:var(--s2)}.il li{display:flex;flex-direction:column}
+#toast{position:fixed;left:50%;bottom:var(--s4);transform:translate(-50%,21px);background:#fff;color:#000;border:2px solid #000;padding:var(--s2) var(--s3);border-radius:var(--s2);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){nav{grid-template-columns:1fr auto;padding:0 var(--s2)}nav .links{grid-column:1/-1;order:3;justify-content:flex-start}
+main{padding:var(--s3) var(--s2) var(--s4)}.stats,.grid{grid-template-columns:1fr}.search{flex-direction:column}.item{flex-wrap:wrap}.item .btn,.item .ghost{width:100%}
+.auth{grid-template-columns:1fr}.side{padding:var(--s3);border-right:0;border-bottom:2px solid #000}.bks,.side p{display:none}.row,.contact{grid-template-columns:1fr}}
+@media(min-width:761px) and (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+.total{display:block;font-size:var(--t1);font-weight:700;margin:var(--s1) 0 var(--s2)}
+.item .ghost{text-decoration:none}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="shell"><nav id="nav"></nav><main id="app"></main></div>
+<div id="auth" hidden></div>
+<div id="toast" role="status"></div>
+<script>
+const CUR='auth.html',DEF='login';
+const $=s=>document.querySelector(s),app=$('#app');
+const LOAN_DAYS=7,FINE=5,DAY=864e5,MAX=3;           // poka-yoke: ยืมได้สูงสุด 3 เล่ม
+let me=null;try{me=JSON.parse(localStorage.getItem('session'))}catch(_){}
+const BOOKS=[
+ {id:'b1',cat:'คณิตศาสตร์',title:'แคลคูลัสเบื้องต้น',color:'#fff',out:false,rec:1},
+ {id:'b2',cat:'วิทยาศาสตร์',title:'ฟิสิกส์ทั่วไป',color:'#fff',out:false,rec:1},
+ {id:'b3',cat:'เทคโนโลยี',title:'พื้นฐานปัญญาประดิษฐ์',color:'#fff',out:true,rec:1},
+ {id:'b4',cat:'ภาษา',title:'ภาษาอังกฤษเพื่อการสื่อสาร',color:'#fff',out:false},
+ {id:'b5',cat:'คณิตศาสตร์',title:'พีชคณิตเชิงเส้น',color:'#fff',out:false},
+ {id:'b6',cat:'วิทยาศาสตร์',title:'เคมีพื้นฐาน',color:'#fff',out:true},
+ {id:'b7',cat:'เทคโนโลยี',title:'การเขียนโปรแกรมเบื้องต้น',color:'#fff',out:false},
+ {id:'b8',cat:'ภาษา',title:'การเขียนเชิงวิชาการ',color:'#fff',out:false},
+ {id:'b9',cat:'คณิตศาสตร์',title:'สถิติเพื่อการวิเคราะห์',color:'#fff',out:false}]; // 9 เล่ม = ตาราง 3×3
+const find=id=>BOOKS.find(b=>b.id===id)||{title:id,cat:'',color:'#fff'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K=p=>p+':'+(me?me.memberId:'guest'); // ไม่ล็อกอิน = ใช้ข้อมูลของ 'guest'
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(_){return[]}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+const loans=()=>load(K('loans')),resv=()=>load(K('resv')),hist=()=>load(K('history'));
+const fmt=t=>new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+const fineOf=(due,end)=>Math.max(0,Math.floor(((end||Date.now())-due)/DAY))*FINE;
+const fines=()=>load(K('fines'));                                      // ค่าปรับของเล่มที่คืนแล้ว {id,at,amount,paid}
+const unpaid=()=>fines().filter(f=>!f.paid).reduce((s,f)=>s+f.amount,0); // ยอดที่ชำระได้
+const running=()=>loans().reduce((s,l)=>s+fineOf(l.due),0);              // ค่าปรับที่ยังเดินอยู่ (ยังไม่คืนเล่ม)
+const owed=()=>running()+unpaid();
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2200)}
+const F={home:'index.html',search:'search.html',borrowed:'mybooks.html',history:'mybooks.html',reserved:'mybooks.html',pay:'mybooks.html',contact:'contact.html',login:'auth.html',register:'auth.html'};
+const NR={get v(){try{return sessionStorage.getItem('nextR')||'home'}catch(_){return'home'}},set v(x){try{sessionStorage.setItem('nextR',x)}catch(_){}}}; // จำหน้าที่จะกลับไปหลังล็อกอิน (ข้ามไฟล์ได้)
+const curPage=()=>location.hash.slice(1)||DEF;
+const go=h=>{if(!F[h]||F[h]===CUR){if(location.hash==='#'+h)route();else location.hash=h}else location.href=F[h]+'#'+h};
+const PRIVATE=['borrowed','history','reserved'];
+const NAV=[['home','หน้าหลัก'],['search','ค้นหาหนังสือ'],['borrowed','หนังสือที่ยืมอยู่'],['history','ประวัติการยืม'],['reserved','รายการที่จอง'],['pay','ชำระค่าปรับ'],['contact','แจ้งปัญหา']];
+
+function drawNav(on){
+  $('#nav').innerHTML='<div class="logo">Library<span>.</span>Lend</div><div class="links">'+NAV.map(([h,t])=>`<a href="${F[h]}#${h}"${h===on?' class="on" aria-current="page"':''}>${t}</a>`).join('')+`</div><button class="out" id="out">${me?'ออกจากระบบ':'เข้าสู่ระบบ'}</button>`;
+  $('#out').onclick=()=>{if(!me){NR.v=on;return go('login')}
+    if(!confirm('ออกจากระบบ?'))return;try{localStorage.removeItem('session')}catch(_){}me=null;go('home')};
+}
+// ===== poka-yoke: ปุ่มส่งกดไม่ได้จนกว่าข้อมูลถูกต้อง + แสดงสิ่งที่ต้องแก้ทันที =====
+function guard(form,btn,msg,check){
+  let touched=false;
+  const run=()=>{const e=check();btn.disabled=!!e;msg.className='msg';msg.textContent=touched?e:''};
+  form.addEventListener('input',()=>{touched=true;run()});run();
+}
+const digits=(el,n)=>el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(0,n)}); // พิมพ์ได้เฉพาะตัวเลข
+
+function card(b){
+  const L=loans(),mine=L.some(l=>l.id===b.id),r=resv().includes(b.id);
+  const st=mine?'คุณยืมอยู่':b.out?'ถูกยืมอยู่':'พร้อมให้ยืม';let a;
+  if(mine)a='<button class="btn" disabled>ยืมแล้ว</button>';
+  else if(b.out)a=`<button class="ghost" data-r="${b.id}">${r?'ยกเลิกการจอง':'จองคิว'}</button>`;
+  else if(owed()>0)a='<button class="btn" disabled>ชำระค่าปรับก่อนยืม</button>';
+  else if(L.length>=MAX)a=`<button class="btn" disabled>ยืมครบ ${MAX} เล่มแล้ว</button>`;
+  else a=`<button class="btn" data-b="${b.id}">ยืมเลย</button>`;
+  return `<article class="book"><div class="cover" style="background:${b.color}">${b.cat}</div><p>${b.title}</p><small>${st}</small>${a}</article>`;
+}
+
+// ===== ปุ่มยืม / คืน / จอง / ลบ =====
+let after=()=>{};
+app.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.b){
+    if(loans().length>=MAX||owed()>0||loans().some(l=>l.id===d.b))return;   // poka-yoke: กันซ้ำที่ชั้นข้อมูลอีกชั้น
+    const due=Date.now()+LOAN_DAYS*DAY;
+    save(K('loans'),[...loans(),{id:d.b,due}]);save(K('history'),[...hist(),{id:d.b,at:Date.now(),due,ret:null}]);
+    toast('ยืมสำเร็จ กำหนดคืน '+fmt(due));
+  }else if(d.ret){
+    const ln=loans().find(l=>l.id===d.ret),fa=ln?fineOf(ln.due):0;           // เก็บค่าปรับไว้ก่อน ไม่ให้หายไปตอนคืนเล่ม
+    if(fa>0)save(K('fines'),[...fines(),{id:d.ret,at:Date.now(),amount:fa,paid:false}]);
+    save(K('loans'),loans().filter(l=>l.id!==d.ret));
+    const h=hist(),j=h.findIndex(x=>x.id===d.ret&&x.ret===null);if(j>=0)h[j].ret=Date.now();save(K('history'),h);
+    toast(fa>0?'คืนหนังสือเรียบร้อย มีค่าปรับ '+fa+' บาท ไปที่หน้าชำระค่าปรับ':'คืนหนังสือเรียบร้อย');
+  }else if(d.r){
+    const on=resv().includes(d.r);save(K('resv'),on?resv().filter(x=>x!==d.r):[...resv(),d.r]);toast(on?'ยกเลิกการจองแล้ว':'จองคิวแล้ว');
+  }else if(d.c!==undefined){cat=d.c;
+  }else if(d.del){
+    if(!confirm('ลบรายการนี้ออกจากประวัติ?'))return;
+    const [id,at]=d.del.split('|');save(K('history'),hist().filter(h=>!(h.id===id&&String(h.at)===at)));toast('ลบรายการแล้ว');
+  }else if(d.clr){
+    if(!confirm('ล้างประวัติที่คืนแล้วทั้งหมด? การลบนี้ย้อนกลับไม่ได้'))return;
+    save(K('history'),hist().filter(h=>!h.ret));toast('ล้างประวัติแล้ว');
+  }else if(d.rep){
+    if(!confirm('ยกเลิกเรื่องที่แจ้งนี้?'))return;
+    const rk='reports:'+(me?me.memberId:'guest');save(rk,load(rk).filter(r=>String(r.at)!==d.rep));toast('ยกเลิกเรื่องแล้ว');
+  }else if(d.pay){
+    const m=$('#pm')?$('#pm').value:'',t=unpaid();
+    if(!m||t<=0)return;                                                    // poka-yoke: กันซ้ำที่ชั้นข้อมูล
+    if(!confirm('ยืนยันชำระค่าปรับ '+t+' บาท ด้วย '+m+' ?'))return;
+    save(K('fines'),fines().map(x=>x.paid?x:{...x,paid:true,paidAt:Date.now(),method:m}));toast('ชำระค่าปรับเรียบร้อย ยอดรวม '+t+' บาท');
+  }else return;
+  after();
+});
+let cat='',q='';
+const P={};
+// ===== หน้า login / register (ซ้าย 1 : ขวา 1.618) =====
+const side=(h,p)=>`<aside class="side"><div class="logo">Library<span>.</span>Lend</div><div><h2>${h}</h2><p>${p}</p><div class="bks" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></aside>`;
+P.login=()=>{
+  $('#auth').innerHTML=`<div class="auth">${side('ยืมหนังสือได้ง่าย<br>ติดตามกำหนดคืนได้ในที่เดียว','เข้าสู่ระบบเพื่อค้นหา ยืม และจองหนังสือ')}<div class="pane"><div class="card"><a class="back" href="index.html#home">← กลับหน้าหลัก</a><h1>เข้าสู่ระบบ</h1><p class="sub">ยินดีต้อนรับกลับมา</p>
+  <form id="f" novalidate><label for="id">รหัสสมาชิก หรืออีเมล</label><input id="id" placeholder="เช่น 12345678" autocomplete="username">
+  <label for="pw">รหัสผ่าน</label><div class="pw"><input id="pw" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password"><button type="button" id="t">แสดง</button></div>
+  <button class="btn" id="go">เข้าสู่ระบบ</button><p class="msg" id="m" role="alert"></p></form><p class="alt">ยังไม่มีบัญชี? <a href="auth.html#register">สมัครสมาชิก</a></p></div></div></div>`;
+  $('#t').onclick=()=>{const s=$('#pw').type==='password';$('#pw').type=s?'text':'password';$('#t').textContent=s?'ซ่อน':'แสดง'};
+  guard($('#f'),$('#go'),$('#m'),()=>!$('#id').value.trim()||!$('#pw').value?'กรอกรหัสสมาชิกและรหัสผ่านให้ครบ':'');
+  $('#f').onsubmit=e=>{e.preventDefault();const k=$('#id').value.trim().toLowerCase(),m=$('#m');
+    const u=load('users').find(x=>(x.memberId.toLowerCase()===k||x.email.toLowerCase()===k)&&x.password===$('#pw').value);
+    if(!u){m.textContent='รหัสสมาชิก/อีเมล หรือรหัสผ่านไม่ถูกต้อง';return}
+    me={memberId:u.memberId,name:u.name};save('session',me);m.className='msg ok';m.textContent='เข้าสู่ระบบสำเร็จ กำลังไปหน้าหลัก...';
+    setTimeout(()=>{go(NR.v==='login'||NR.v==='register'?'home':NR.v)},700)};
+};
+P.register=()=>{
+  $('#auth').innerHTML=`<div class="auth">${side('สมัครสมาชิกครั้งเดียว<br>ยืมหนังสือได้ทันที','ใช้รหัสสมาชิกเพื่อสแกนยืมและคืนหนังสือ')}<div class="pane"><div class="card"><a class="back" href="index.html#home">← กลับหน้าหลัก</a><h1>สมัครสมาชิก</h1><p class="sub">กรอกข้อมูลเพื่อสร้างบัญชีใหม่</p>
+  <form id="f" novalidate><label for="name">ชื่อ-นามสกุล</label><input id="name" placeholder="ชื่อ นามสกุล" autocomplete="name">
+  <label for="mid">รหัสสมาชิก / รหัสนักศึกษา</label><input id="mid" inputmode="numeric" placeholder="เช่น 12345678">
+  <div class="row"><div><label for="email">อีเมล</label><input id="email" type="email" placeholder="name@email.com" autocomplete="email"></div><div><label for="tel">เบอร์โทร</label><input id="tel" type="tel" inputmode="numeric" placeholder="0812345678" autocomplete="tel"></div></div>
+  <div class="row"><div><label for="pw">รหัสผ่าน</label><input id="pw" type="password" placeholder="อย่างน้อย 6 ตัวอักษร" autocomplete="new-password"></div><div><label for="pw2">ยืนยันรหัสผ่าน</label><input id="pw2" type="password" placeholder="กรอกอีกครั้ง" autocomplete="new-password"></div></div>
+  <button class="btn" id="go">สมัครสมาชิก</button><p class="msg" id="m" role="alert"></p></form><p class="alt">มีบัญชีอยู่แล้ว? <a href="auth.html#login">เข้าสู่ระบบ</a></p></div></div></div>`;
+  digits($('#tel'),10);digits($('#mid'),12);
+  const val=()=>({name:$('#name').value.trim(),memberId:$('#mid').value.trim(),email:$('#email').value.trim(),tel:$('#tel').value.trim(),password:$('#pw').value});
+  guard($('#f'),$('#go'),$('#m'),()=>{const v=val();return !v.name||!v.memberId||!v.email||!v.tel||!v.password?'กรอกข้อมูลให้ครบทุกช่อง':!/^\S+@\S+\.\S+$/.test(v.email)?'รูปแบบอีเมลไม่ถูกต้อง':!/^0\d{9}$/.test(v.tel)?'เบอร์โทรต้องเป็นตัวเลข 10 หลัก ขึ้นต้นด้วย 0':v.password.length<6?'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร':v.password!==$('#pw2').value?'รหัสผ่านทั้งสองช่องไม่ตรงกัน':''});
+  $('#f').onsubmit=e=>{e.preventDefault();const v=val(),m=$('#m'),us=load('users');
+    if(us.some(u=>u.memberId===v.memberId||u.email.toLowerCase()===v.email.toLowerCase())){m.textContent='รหัสสมาชิกหรืออีเมลนี้ถูกใช้แล้ว';return}
+    save('users',[...us,v]);m.className='msg ok';m.textContent='สมัครสมาชิกสำเร็จ กำลังไปหน้าเข้าสู่ระบบ...';setTimeout(()=>go('login'),800)};
+};
+
+function route(){
+  const h=location.hash.slice(1)||DEF,isAuth=h==='login'||h==='register';
+  if(isAuth&&me){go('home');return}
+  if(!P[h]){if(F[h]&&F[h]!==CUR)location.replace(F[h]+'#'+h);else go(DEF);return}
+  $('#shell').hidden=isAuth;$('#auth').hidden=!isAuth;
+  if(!isAuth){drawNav(h);window.scrollTo(0,0)}
+  P[h]();
+}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
